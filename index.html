@@ -2,216 +2,906 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لعبة النرد العشوائي 🎲</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e1b4b">
+<title>لعبة الأزواج الممتعة 🎲💖</title>
 <style>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, sans-serif;
+  :root {
+    --bg1: #1e1b4b;
+    --bg2: #4c1d95;
+    --bg3: #831843;
+    --card-bg: rgba(255,255,255,0.08);
+    --accent: #f472b6;
+    --accent2: #a78bfa;
+    --gold: #fbbf24;
+    --text: #ffffff;
   }
-
+  body.night {
+    --bg1: #09090b;
+    --bg2: #1c1917;
+    --bg3: #2e1065;
+    --card-bg: rgba(255,255,255,0.05);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color:transparent; }
   body {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
-    padding: 20px;
-    color: #fff;
+    min-height:100vh; color:var(--text);
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    background-attachment: fixed;
+    display:flex; flex-direction:column; align-items:center;
+    padding:12px; overflow-x:hidden; transition:background 0.5s;
   }
 
-  h1 {
-    font-size: 2rem;
-    margin-bottom: 10px;
-    text-shadow: 0 3px 10px rgba(0,0,0,0.4);
-    text-align: center;
+  /* شاشة البداية */
+  #startScreen {
+    position:fixed; inset:0; z-index:100;
+    background: linear-gradient(135deg,#1e1b4b,#831843);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:24px; text-align:center;
   }
+  #startScreen h1 { font-size:2rem; margin-bottom:8px; text-shadow:0 4px 15px rgba(0,0,0,0.5); }
+  #startScreen p { opacity:0.85; margin-bottom:22px; font-size:0.95rem; }
+  .input-group { width:100%; max-width:320px; margin-bottom:14px; text-align:right; }
+  .input-group label { display:block; font-size:0.85rem; margin-bottom:5px; opacity:0.85; }
+  .input-group input {
+    width:100%; padding:12px 14px; border-radius:14px; border:2px solid rgba(255,255,255,0.25);
+    background:rgba(255,255,255,0.1); color:#fff; font-size:1rem; outline:none;
+  }
+  .input-group input:focus { border-color:var(--accent); }
+  .btn-primary {
+    margin-top:14px; padding:14px 38px; border-radius:50px; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; font-size:1.15rem; font-weight:bold;
+    box-shadow:0 10px 30px rgba(236,72,153,0.45); transition:transform 0.15s;
+  }
+  .btn-primary:active { transform:scale(0.95); }
 
-  .hint {
-    font-size: 0.95rem;
-    opacity: 0.85;
-    margin-bottom: 25px;
-    text-align: center;
+  /* الهيدر */
+  header {
+    width:100%; max-width:560px; display:flex; justify-content:space-between; align-items:center;
+    background:var(--card-bg); backdrop-filter:blur(10px); padding:10px 14px;
+    border-radius:18px; border:1px solid rgba(255,255,255,0.12); margin-bottom:10px;
   }
+  .scores { display:flex; gap:14px; align-items:center; font-size:0.9rem; }
+  .score-pill { background:rgba(0,0,0,0.3); padding:5px 10px; border-radius:12px; font-weight:bold; }
+  .score-pill.active-turn { outline:2px solid var(--gold); background:rgba(251,191,36,0.2); }
+  .top-icons { display:flex; gap:6px; }
+  .icon-btn {
+    width:36px; height:36px; border-radius:12px; border:none; cursor:pointer;
+    background:rgba(255,255,255,0.12); color:#fff; font-size:1.05rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .icon-btn:active { transform:scale(0.9); }
 
-  .image-box {
-    width: 320px;
-    height: 320px;
-    max-width: 90vw;
-    max-height: 90vw;
-    background: rgba(255,255,255,0.1);
-    border: 3px dashed rgba(255,255,255,0.35);
-    border-radius: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    margin-bottom: 30px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-    position: relative;
+  /* شريط الأوضاع والمستويات */
+  .controls-bar { width:100%; max-width:560px; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+  .pill-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+  .pill-row::-webkit-scrollbar { display:none; }
+  .pill {
+    flex:1; min-width:fit-content; padding:8px 12px; border-radius:14px; border:1px solid rgba(255,255,255,0.18);
+    background:rgba(255,255,255,0.08); color:#fff; font-size:0.82rem; cursor:pointer; white-space:nowrap;
+    transition:all 0.2s; text-align:center;
   }
+  .pill.active { background:linear-gradient(135deg,#ec4899,#8b5cf6); border-color:transparent; font-weight:bold; box-shadow:0 4px 15px rgba(236,72,153,0.35); }
 
-  .image-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 19px;
-    animation: popIn 0.5s ease-out;
+  /* صندوق العرض / البطاقة */
+  .stage {
+    width:100%; max-width:560px; position:relative; margin-bottom:14px;
   }
-
-  .placeholder {
-    text-align: center;
-    opacity: 0.7;
-    font-size: 1.05rem;
-    padding: 20px;
-    line-height: 1.6;
+  .card-box {
+    width:100%; height:310px; border-radius:24px; overflow:hidden; position:relative;
+    background:var(--card-bg); border:2px solid rgba(255,255,255,0.2);
+    box-shadow:0 20px 50px rgba(0,0,0,0.45);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    transition:transform 0.3s, filter 0.3s;
   }
+  .card-box.locked { filter:blur(8px); transform:scale(0.97); }
+  .card-box.locked::after {
+    content:"🔒 اضغط لرمي النرد أو كشف البطاقة";
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,0.35); backdrop-filter:blur(4px); font-size:1.05rem; font-weight:bold; color:#fff;
+    filter:blur(0); /* داخل ::after لا يتأثر بفلتر الأب لو مستقل */
+  }
+  .card-box.locked > * { visibility:hidden; }
+  .card-box img { width:100%; height:100%; object-fit:cover; animation:popIn 0.45s ease-out; }
+  .card-content {
+    padding:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+    animation:popIn 0.45s ease-out; width:100%;
+  }
+  .badge {
+    padding:4px 12px; border-radius:20px; font-size:0.78rem; font-weight:bold;
+    background:linear-gradient(135deg,#ec4899,#8b5cf6);
+  }
+  .prompt-text { font-size:1.25rem; line-height:1.55; font-weight:600; max-width:95%; }
+  .prompt-sub { font-size:0.82rem; opacity:0.75; }
 
   @keyframes popIn {
-    0%   { transform: scale(0.5) rotate(-10deg); opacity: 0; }
-    70%  { transform: scale(1.06) rotate(3deg); opacity: 1; }
-    100% { transform: scale(1) rotate(0); opacity: 1; }
+    0% { transform:scale(0.7) rotate(-3deg); opacity:0; }
+    100% { transform:scale(1) rotate(0); opacity:1; }
   }
 
+  /* المؤقت */
+  .timer-wrap {
+    width:100%; max-width:560px; margin-bottom:10px; display:none;
+  }
+  .timer-wrap.show { display:block; }
+  .timer-info { display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px; opacity:0.9; }
+  .timer-track { width:100%; height:8px; background:rgba(255,255,255,0.15); border-radius:10px; overflow:hidden; }
+  .timer-fill { height:100%; width:100%; background:linear-gradient(90deg,#22c55e,#facc15,#ef4444); border-radius:10px; transition:width 1s linear; }
+
+  /* أزرار الإجراءات تحت البطاقة */
+  .action-row {
+    width:100%; max-width:560px; display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;
+  }
+  .action-btn {
+    flex:1; min-width:90px; padding:10px 8px; border-radius:14px; border:1px solid rgba(255,255,255,0.2);
+    background:rgba(255,255,255,0.1); color:#fff; font-size:0.85rem; font-weight:bold; cursor:pointer;
+    transition:transform 0.12s;
+  }
+  .action-btn:active { transform:scale(0.94); }
+  .action-btn.done { background:linear-gradient(135deg,#16a34a,#22c55e); border:none; }
+  .action-btn.skip { background:rgba(239,68,68,0.3); border-color:#ef4444; }
+  .action-btn.surprise { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#1e1b4b; border:none; }
+
+  /* زر النرد الرئيسي */
+  .dice-area { display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:10px; }
   .dice-btn {
-    width: 130px;
-    height: 130px;
-    border-radius: 25px;
-    border: none;
-    background: linear-gradient(145deg, #ffffff, #d8d8d8);
-    box-shadow:
-      0 12px 25px rgba(0,0,0,0.45),
-      inset 0 -6px 12px rgba(0,0,0,0.15),
-      inset 0 6px 12px rgba(255,255,255,0.9);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.15s, box-shadow 0.15s;
+    width:115px; height:115px; border-radius:26px; border:none; cursor:pointer;
+    background:linear-gradient(145deg,#ffffff,#d1d5db);
+    box-shadow:0 12px 28px rgba(0,0,0,0.5), inset 0 -6px 12px rgba(0,0,0,0.18), inset 0 6px 12px #fff;
+    display:flex; align-items:center; justify-content:center; transition:transform 0.15s;
   }
-
-  .dice-btn:hover  { transform: translateY(-4px) scale(1.05); }
-  .dice-btn:active { transform: translateY(2px) scale(0.97); }
-  .dice-btn:disabled { cursor: not-allowed; opacity: 0.7; }
-
-  .dice-face {
-    font-size: 4.5rem;
-    line-height: 1;
-    user-select: none;
-    color: #1e293b;
-  }
-
-  .rolling .dice-face {
-    animation: roll 0.6s linear;
-  }
-
+  .dice-btn:active { transform:scale(0.93); }
+  .dice-btn:disabled { opacity:0.6; cursor:not-allowed; }
+  .dice-face { font-size:4rem; color:#1e293b; line-height:1; }
+  .rolling .dice-face { animation:roll 0.55s linear; }
   @keyframes roll {
-    0%   { transform: rotate(0deg) scale(1); }
-    25%  { transform: rotate(90deg) scale(1.15); }
-    50%  { transform: rotate(180deg) scale(0.9); }
-    75%  { transform: rotate(270deg) scale(1.15); }
-    100% { transform: rotate(360deg) scale(1); }
+    0% { transform:rotate(0) scale(1); }
+    25% { transform:rotate(90deg) scale(1.15); }
+    50% { transform:rotate(180deg) scale(0.9); }
+    75% { transform:rotate(270deg) scale(1.15); }
+    100% { transform:rotate(360deg) scale(1); }
   }
 
-  .counter {
-    margin-top: 18px;
-    font-size: 0.85rem;
-    opacity: 0.75;
+  /* سجل النتائج */
+  .history {
+    width:100%; max-width:560px; font-size:0.78rem; opacity:0.8; text-align:center;
+    margin-bottom:14px; min-height:20px;
   }
+
+  /* عجلة الحظ */
+  #wheelSection {
+    width:100%; max-width:560px; display:none; flex-direction:column; align-items:center; gap:12px;
+    padding:16px; background:var(--card-bg); border-radius:22px; margin-bottom:12px;
+  }
+  #wheelSection.show { display:flex; }
+  #wheelCanvas { width:280px; height:280px; border-radius:50%; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+
+  /* Confetti */
+  #confettiCanvas {
+    position:fixed; inset:0; pointer-events:none; z-index:90;
+  }
+
+  /* Toast */
+  #toast {
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:rgba(0,0,0,0.85); color:#fff; padding:10px 20px; border-radius:30px;
+    font-size:0.88rem; z-index:120; transition:transform 0.3s; pointer-events:none;
+  }
+  #toast.show { transform:translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
-  <h1>🎲 لعبة النرد العشوائي</h1>
-  <p class="hint">اضغط على النرد لرؤية صورة مختلفة عشوائياً</p>
-
-  <div class="image-box" id="imageBox">
-    <div class="placeholder">اضغط على النرد 👇</div>
+<!-- شاشة البداية -->
+<div id="startScreen">
+  <h1>💖 لعبة الأزواج الممتعة 🎲</h1>
+  <p>أدخل الأسماء وابدأوا المغامرة الرومانسية!</p>
+  <div class="input-group">
+    <label>اسم الزوج:</label>
+    <input type="text" id="p1Name" placeholder="مثلاً: أحمد" value="الزوج">
   </div>
+  <div class="input-group">
+    <label>اسم الزوجة:</label>
+    <input type="text" id="p2Name" placeholder="مثلاً: سارة" value="الزوجة">
+  </div>
+  <button class="btn-primary" id="startBtn">ابدأ اللعبة 🚀</button>
+</div>
 
+<!-- الهيدر -->
+<header>
+  <div class="scores">
+    <span class="score-pill active-turn" id="scoreP1">الزوج: 0</span>
+    <span class="score-pill" id="scoreP2">الزوجة: 0</span>
+  </div>
+  <div class="top-icons">
+    <button class="icon-btn" id="themeBtn" title="الوضع الليلي">🌙</button>
+    <button class="icon-btn" id="musicBtn" title="الموسيقى">🔇</button>
+    <button class="icon-btn" id="resetBtn" title="إعادة تعيين">🔄</button>
+  </div>
+</header>
+
+<!-- الأوضاع والمستويات -->
+<div class="controls-bar">
+  <div class="pill-row" id="modeRow">
+    <button class="pill active" data-mode="dice">🎲 نرد الصور</button>
+    <button class="pill" data-mode="truthdare">💬 صراحة/تحدي</button>
+    <button class="pill" data-mode="questions">💌 أسئلة تقارب</button>
+    <button class="pill" data-mode="wheel">🎡 عجلة الحظ</button>
+  </div>
+  <div class="pill-row" id="levelRow">
+    <button class="pill active" data-level="light">🌸 خفيف</button>
+    <button class="pill" data-level="romantic">💖 رومانسي</button>
+    <button class="pill" data-level="bold">🔥 جريء</button>
+  </div>
+</div>
+
+<!-- عجلة الحظ -->
+<div id="wheelSection">
+  <canvas id="wheelCanvas" width="280" height="280"></canvas>
+  <button class="action-btn surprise" id="spinWheelBtn" style="max-width:200px;">🎡 أدر العجلة</button>
+</div>
+
+<!-- صندوق البطاقة / الصورة -->
+<div class="stage">
+  <div class="card-box locked" id="cardBox">
+    <div class="placeholder">اضغط على النرد للبدء 👇</div>
+  </div>
+</div>
+
+<!-- المؤقت -->
+<div class="timer-wrap" id="timerWrap">
+  <div class="timer-info">
+    <span>⏱️ الوقت المتبقي</span>
+    <span id="timerText">45 ثانية</span>
+  </div>
+  <div class="timer-track">
+    <div class="timer-fill" id="timerFill"></div>
+  </div>
+</div>
+
+<!-- أزرار الإجراءات -->
+<div class="action-row">
+  <button class="action-btn surprise" id="surpriseBtn">🎁 مفاجأة</button>
+  <button class="action-btn" id="switchBtn">🔄 تبديل</button>
+  <button class="action-btn done" id="doneBtn">✅ تم (+1)</button>
+  <button class="action-btn skip" id="skipBtn">⏭️ تخطي</button>
+</div>
+
+<!-- منطقة النرد -->
+<div class="dice-area">
   <button class="dice-btn" id="diceBtn" aria-label="ارمِ النرد">
     <span class="dice-face" id="diceFace">⚀</span>
   </button>
+</div>
 
-  <p class="counter" id="counter"></p>
+<!-- السجل -->
+<div class="history" id="history"></div>
+
+<!-- Canvas للقصاصات -->
+<canvas id="confettiCanvas"></canvas>
+<div id="toast"></div>
 
 <script>
-  /* ============================================================
-     📌 اكتب هنا أسماء الصور اللي هترفعها في نفس المستودع
-     تأكد أن اسم الصورة مطابق تماماً (حساس لحالة الأحرف)
-     يمكنك إضافة أو حذف أي عدد من الصور
-     ============================================================ */
-  const images = [
-  "22-reversed-amazone-purple.gif",
-  "images.png",
-  "images (1).png",
-  "1.jpeg",
-  "2.jpeg",
-  "photo-4.jpg",
-  ];
+/* ================================================================
+   📌 إعدادات الصور والمستويات (عدّلها كما تشاء)
+   الأسماء الافتراضية تطابق صورك المرفوعة في المستودع حالياً
+   ================================================================ */
+const IMAGES = {
+  light: [
+    "images.png",
+    "images (1).png",
+    "1.jpeg"
+  ],
+  romantic: [
+    "2.jpeg",
+    "photo-4.jpg",
+    "images.png"
+  ],
+  bold: [
+    "22-reversed-amazone-purple.gif",
+    "photo-4.jpg",
+    "2.jpeg"
+  ],
+  all: [
+    "1.jpeg",
+    "2.jpeg",
+    "22-reversed-amazone-purple.gif",
+    "images (1).png",
+    "images.png",
+    "photo-4.jpg"
+  ]
+};
 
-  const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+/* بنك الأسئلة والتحديات (لائقة للزوجين) */
+const TRUTHS = {
+  light: [
+    "ما هي أجمل صفة تحبها في شريكك؟",
+    "ما هو أكثر موقف مضحك مررتما به معاً؟",
+    "لو كان لديك يوم كامل مع شريكك، ماذا ستفعلان؟",
+    "ما هي الأغنية التي تذكرك بشريكك؟",
+    "ما هو الشيء الصغير الذي يفعله شريكك ويسعدك دائماً؟"
+  ],
+  romantic: [
+    "متى شعرت لأول مرة أنك وقعت في حب شريكك؟",
+    "ما هو أكثر شيء رومانسي تمنيت أن يفعله شريكك؟",
+    "صف لحظة شعرت فيها بالأمان التام مع شريكك.",
+    "ما هي الصفة التي تتمنى أن تتعلمها من شريكك؟",
+    "لو كتبت رسالة حب لشريكك الآن، بأي كلمة تبدأها؟"
+  ],
+  bold: [
+    "ما هو أكثر شيء يثير إعجابك في مظهر شريكك؟",
+    "ما هي اللمسة أو النظرة التي تجعلك تذوب دائماً؟",
+    "صف موعداً مثالياً تريد أن تقضيه مع شريكك الليلة.",
+    "ما هو السر الذي لم تخبر به شريكك عن مشاعرك تجاهه؟",
+    "ما هو المكان الأكثر رومانسية الذي تتمنى الذهاب إليه مع شريكك؟"
+  ]
+};
 
-  const imageBox  = document.getElementById("imageBox");
-  const diceBtn   = document.getElementById("diceBtn");
-  const diceFace  = document.getElementById("diceFace");
-  const counterEl = document.getElementById("counter");
+const DARES = {
+  light: [
+    "احكِ لشريكك 3 أسباب تجعلك سعيداً بوجوده.",
+    "أرسل لشريكك رسالة صوتية تقول فيها كلمة حب.",
+    "اغمر شريكك بثلاث مجاملات متتالية خلال دقيقة.",
+    "ارقص مع شريكك دقيقة واحدة بدون موسيقى.",
+    "اصنع لشريكك ابتسامة مضحكة واجعله يقلدها."
+  ],
+  romantic: [
+    "احتضن شريكك لمدة 30 ثانية دون كلام.",
+    "دلّك كتف أو ظهر شريكك لمدة دقيقة.",
+    "انظر في عيني شريكك لمدة 20 ثانية وقل له: أحبك.",
+    "اقرأ لشريكك رسالة حب كتبتها للتو على هاتفك.",
+    "أحضر لشريكك كوب ماء أو مشروب مفضل وقدمه له.",
+    "قل لشريكك سراً بيتاً شعرياً أو جملة رومانسية."
+  ],
+  bold: [
+    "قبّل يد شريكك أو جبهته بلطف وقل له كلمة مميزة.",
+    "اصف لشريكك بالتفصيل كيف تحب قضاء لحظة رومانسية معه.",
+    "اغمز لشريكك نظرة طويلة ثم ابتسم.",
+    "قل لشريكك أكثر صفة جذابة في شخصيته.",
+    "اشربا كوباً واحداً معاً من نفس الكوب.",
+    "شاركا أغنية رومانسية وارقصاها معاً."
+  ]
+};
 
-  let lastIndex = -1;
-  let clicks    = 0;
+const QUESTIONS = {
+  light: [
+    "ما هو حلمك البسيط الذي تتمنى تحقيقه مع شريكك؟",
+    "ما هي العادة اليومية التي تحب مشاركتها مع شريكك؟",
+    "كيف تصف شريكك في كلمة واحدة؟",
+    "ما هو أفضل سفر أو خروجة قمتما بها؟",
+    "ما هو الشيء الذي يجعلك تضحك في شريكك دائماً؟"
+  ],
+  romantic: [
+    "ما الذي يجعل شريكك يشعر بالحب أكثر من أي شيء؟",
+    "كيف نتجاوز الخلاف بسرعة كزوجين سعداء؟",
+    "ما هي الذكرى التي تعتبرها كنزاً في حياتكما؟",
+    "ماذا يعني لك البيت الهادئ مع شريكك؟",
+    "ما هو الدعاء أو الأمنية التي تتمناها لشريكك؟"
+  ],
+  bold: [
+    "ما هي أكثر لحظة شعرت فيها بالانجذاب نحو شريكك؟",
+    "كيف تحب أن يعبر لك شريكك عن حبه؟",
+    "ما هو التغيير الصغير الذي يزيد علاقتكما شغفاً؟",
+    "ما هي الصفة التي تشعل إعجابك بشريكك دائماً؟",
+    "لو كان لكما ليلة خاصة، كيف تريد أن تكون؟"
+  ]
+};
 
-  function pickRandomIndex() {
-    if (images.length <= 1) return 0;
-    let idx;
-    do {
-      idx = Math.floor(Math.random() * images.length);
-    } while (idx === lastIndex);
-    return idx;
+const SURPRISES = [
+  "🎁 هدية سرية: نقطة إضافية مجانية لك!",
+  "💋 قبلة سريعة على الجبهة أو اليد.",
+  "⭐ مهمة خاصة: اغمر شريكك بثلاث كلمات حب.",
+  "🍫 تحدٍ حلو: أحضرا حلوى أو مشروباً واستمتعا به معاً.",
+  "🎶 شغّلوا أغنية رومانسية وارقصا معاً دقيقة.",
+  "🏆 فوز مفاجئ: +1 نقطة إضافية!"
+];
+
+const diceFaces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+
+/* ================= الحالة ================= */
+const state = {
+  p1: "الزوج",
+  p2: "الزوجة",
+  score1: 0,
+  score2: 0,
+  turn: 1,
+  mode: "dice",
+  level: "light",
+  history: [],
+  timer: null,
+  timeLeft: 0,
+  timerTotal: 45,
+  musicOn: false,
+  audioCtx: null,
+  musicNodes: [],
+  lastItem: ""
+};
+
+/* ================= العناصر ================= */
+const $ = id => document.getElementById(id);
+const cardBox = $("cardBox");
+const diceBtn = $("diceBtn");
+const diceFace = $("diceFace");
+const timerWrap = $("timerWrap");
+const timerText = $("timerText");
+const timerFill = $("timerFill");
+
+/* ================= الصوت (Web Audio Synth) ================= */
+function initAudio() {
+  if (!state.audioCtx) {
+    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
-
-  function rollDice() {
-    if (diceBtn.disabled) return;
-    diceBtn.disabled = true;
-    diceBtn.classList.add("rolling");
-
-    setTimeout(() => {
-      const faceIdx = Math.floor(Math.random() * diceFaces.length);
-      diceFace.textContent = diceFaces[faceIdx];
-
-      const idx = pickRandomIndex();
-      lastIndex = idx;
-
-      imageBox.innerHTML = "";
-      const img = document.createElement("img");
-      img.src = images[idx];
-      img.alt = "صورة عشوائية";
-      img.onerror = function () {
-        imageBox.innerHTML =
-          '<div class="placeholder">⚠️ الصورة غير موجودة<br>تأكد من اسم الملف: ' +
-          images[idx] + '</div>';
-      };
-      imageBox.appendChild(img);
-
-      clicks++;
-      counterEl.textContent = "عدد الرميات: " + clicks;
-
-      diceBtn.classList.remove("rolling");
-      diceBtn.disabled = false;
-    }, 600);
+}
+function playTone(freq, dur, type="sine", vol=0.15, delay=0) {
+  try {
+    initAudio();
+    const ctx = state.audioCtx;
+    if (ctx.state === "suspended") ctx.resume();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + delay);
+    osc.stop(ctx.currentTime + delay + dur);
+  } catch(e){}
+}
+function playDiceSound() {
+  for (let i=0;i<6;i++) {
+    playTone(180 + Math.random()*250, 0.05, "triangle", 0.12, i*0.07);
   }
+}
+function playSuccess() {
+  playTone(523, 0.12, "sine", 0.15, 0);
+  playTone(659, 0.12, "sine", 0.15, 0.1);
+  playTone(784, 0.2, "sine", 0.15, 0.2);
+}
+function playTimerEnd() {
+  playTone(440, 0.2, "sawtooth", 0.12, 0);
+  playTone(330, 0.3, "sawtooth", 0.12, 0.22);
+}
+function toggleMusic() {
+  initAudio();
+  if (state.musicOn) {
+    state.musicNodes.forEach(n => { try { n.stop(); } catch(e){} });
+    state.musicNodes = [];
+    state.musicOn = false;
+    $("musicBtn").textContent = "🔇";
+  } else {
+    state.musicOn = true;
+    $("musicBtn").textContent = "🎵";
+    const ctx = state.audioCtx;
+    if (ctx.state === "suspended") ctx.resume();
+    const notes = [261.63, 329.63, 392.00, 523.25];
+    const loop = () => {
+      if (!state.musicOn) return;
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = f;
+        gain.gain.value = 0.03;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i*0.6);
+        osc.stop(ctx.currentTime + i*0.6 + 1.8);
+        state.musicNodes.push(osc);
+      });
+    };
+    loop();
+    state.musicInterval = setInterval(loop, 5000);
+  }
+}
+function vibrate(ms) {
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
 
-  diceBtn.addEventListener("click", rollDice);
-
-  document.addEventListener("keydown", (e) => {
-    if (e.code === "Space" || e.code === "Enter") {
-      e.preventDefault();
-      rollDice();
-    }
+/* ================= التحميل المسبق للصور ================= */
+function preloadImages() {
+  IMAGES.all.forEach(src => {
+    const img = new Image();
+    img.src = src;
   });
-</script>
+}
 
+/* ================= شاشة البداية ================= */
+$("startBtn").addEventListener("click", () => {
+  const n1 = $("p1Name").value.trim() || "الزوج";
+  const n2 = $("p2Name").value.trim() || "الزوجة";
+  state.p1 = n1; state.p2 = n2;
+  updateScoresUI();
+  $("startScreen").style.display = "none";
+  playSuccess();
+  vibrate(40);
+  preloadImages();
+});
+
+/* ================= تحديث النقاط والدور ================= */
+function updateScoresUI() {
+  const s1 = $("scoreP1"), s2 = $("scoreP2");
+  s1.textContent = `${state.p1}: ${state.score1}`;
+  s2.textContent = `${state.p2}: ${state.score2}`;
+  s1.classList.toggle("active-turn", state.turn === 1);
+  s2.classList.toggle("active-turn", state.turn === 2);
+}
+
+/* ================= المؤقت ================= */
+function startTimer(sec = 45) {
+  stopTimer();
+  state.timerTotal = sec;
+  state.timeLeft = sec;
+  timerWrap.classList.add("show");
+  timerText.textContent = `${state.timeLeft} ثانية`;
+  timerFill.style.width = "100%";
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    timerText.textContent = `${state.timeLeft} ثانية`;
+    const pct = (state.timeLeft / state.timerTotal) * 100;
+    timerFill.style.width = pct + "%";
+    if (state.timeLeft <= 0) {
+      stopTimer();
+      playTimerEnd();
+      vibrate([100, 50, 100]);
+      showToast("⏰ انتهى الوقت!");
+    }
+  }, 1000);
+}
+function stopTimer() {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  timerWrap.classList.remove("show");
+}
+
+/* ================= اختيار عشوائي بدون تكرار ================= */
+function pickRandom(arr) {
+  if (!arr || arr.length === 0) return "";
+  if (arr.length === 1) return arr[0];
+  let item, tries = 0;
+  do {
+    item = arr[Math.floor(Math.random() * arr.length)];
+    tries++;
+  } while (item === state.lastItem && tries < 10);
+  state.lastItem = item;
+  return item;
+}
+
+/* ================= عرض الصورة ================= */
+function showImage(src) {
+  cardBox.classList.remove("locked");
+  cardBox.innerHTML = "";
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "صورة اللعبة";
+  img.onerror = () => {
+    cardBox.innerHTML = `<div class="card-content"><div class="badge">⚠️ تنبيه</div><div class="prompt-text">الصورة غير موجودة:<br>${src}</div></div>`;
+  };
+  cardBox.appendChild(img);
+  addHistory("🖼️ صورة: " + src.split("/").pop());
+}
+
+/* ================= عرض نص (صراحة/تحدي/سؤال) ================= */
+function showPrompt(badge, text, sub="") {
+  cardBox.classList.remove("locked");
+  cardBox.innerHTML = `
+    <div class="card-content">
+      <div class="badge">${badge}</div>
+      <div class="prompt-text">${text}</div>
+      ${sub ? `<div class="prompt-sub">${sub}</div>` : ""}
+    </div>`;
+  addHistory(`${badge}: ${text.slice(0, 25)}...`);
+}
+
+/* ================= تنفيذ الرمية / الكشف ================= */
+function triggerAction() {
+  stopTimer();
+  initAudio();
+  const lvl = state.level;
+  const playerName = state.turn === 1 ? state.p1 : state.p2;
+
+  if (state.mode === "dice") {
+    const pool = (IMAGES[lvl] && IMAGES[lvl].length) ? IMAGES[lvl] : IMAGES.all;
+    const src = pickRandom(pool);
+    showImage(src);
+    startTimer(30);
+  } else if (state.mode === "truthdare") {
+    const isTruth = Math.random() < 0.5;
+    const bank = isTruth ? TRUTHS[lvl] : DARES[lvl];
+    const prompt = pickRandom(bank);
+    showPrompt(isTruth ? "🗣️ صراحة" : "🔥 تحدي", prompt, `الدور على: ${playerName}`);
+    startTimer(45);
+  } else if (state.mode === "questions") {
+    const bank = QUESTIONS[lvl];
+    const q = pickRandom(bank);
+    showPrompt("💌 سؤال للتقارب", q, `اسأل: ${playerName}`);
+    startTimer(60);
+  }
+  vibrate(50);
+}
+
+/* ================= زر النرد ================= */
+diceBtn.addEventListener("click", () => {
+  if (diceBtn.disabled) return;
+  diceBtn.disabled = true;
+  diceBtn.classList.add("rolling");
+  cardBox.classList.add("locked");
+  playDiceSound();
+  vibrate([30, 40, 30]);
+
+  setTimeout(() => {
+    const fIdx = Math.floor(Math.random() * diceFaces.length);
+    diceFace.textContent = diceFaces[fIdx];
+    diceBtn.classList.remove("rolling");
+    diceBtn.disabled = false;
+    triggerAction();
+  }, 550);
+});
+
+/* ================= الأزرار ================= */
+$("doneBtn").addEventListener("click", () => {
+  if (cardBox.classList.contains("locked")) return;
+  if (state.turn === 1) state.score1++; else state.score2++;
+  updateScoresUI();
+  stopTimer();
+  playSuccess();
+  vibrate([40, 30, 40]);
+  launchConfetti();
+  showToast("✅ أحسنت! +1 نقطة");
+  state.turn = state.turn === 1 ? 2 : 1;
+  updateScoresUI();
+});
+
+$("skipBtn").addEventListener("click", () => {
+  stopTimer();
+  state.turn = state.turn === 1 ? 2 : 1;
+  updateScoresUI();
+  cardBox.classList.add("locked");
+  cardBox.innerHTML = `<div class="placeholder">اضغط على النرد للرمية التالية 🎲</div>`;
+  showToast("⏭️ تم التخطي - الدور للطرف الآخر");
+});
+
+$("switchBtn").addEventListener("click", () => {
+  if (state.mode === "dice") {
+    const pool = (IMAGES[state.level] && IMAGES[state.level].length) ? IMAGES[state.level] : IMAGES.all;
+    showImage(pickRandom(pool));
+  } else {
+    triggerAction();
+  }
+  playTone(600, 0.08, "triangle", 0.1);
+});
+
+$("surpriseBtn").addEventListener("click", () => {
+  const s = pickRandom(SURPRISES);
+  showPrompt("🎁 مفاجأة", s, "مفاجأة خاصة!");
+  playSuccess();
+  launchConfetti();
+  vibrate(60);
+});
+
+/* ================= السجل ================= */
+function addHistory(text) {
+  state.history.unshift(text);
+  if (state.history.length > 5) state.history.pop();
+  $("history").textContent = "آخر النتائج: " + state.history.join("  |  ");
+}
+
+/* ================= Toast ================= */
+let toastTimer;
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ================= تبديل الأوضاع والمستويات ================= */
+$("modeRow").addEventListener("click", e => {
+  const btn = e.target.closest(".pill");
+  if (!btn) return;
+  document.querySelectorAll("#modeRow .pill").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.mode = btn.dataset.mode;
+  stopTimer();
+  $("wheelSection").classList.toggle("show", state.mode === "wheel");
+  diceBtn.style.display = state.mode === "wheel" ? "none" : "flex";
+  if (state.mode === "wheel") drawWheel();
+});
+
+$("levelRow").addEventListener("click", e => {
+  const btn = e.target.closest(".pill");
+  if (!btn) return;
+  document.querySelectorAll("#levelRow .pill").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.level = btn.dataset.level;
+  showToast("تم تغيير المستوى: " + btn.textContent);
+});
+
+/* ================= الوضع الليلي ================= */
+$("themeBtn").addEventListener("click", () => {
+  document.body.classList.toggle("night");
+  $("themeBtn").textContent = document.body.classList.contains("night") ? "☀️" : "🌙";
+});
+
+/* ================= الموسيقى ================= */
+$("musicBtn").addEventListener("click", toggleMusic);
+
+/* ================= إعادة التعيين ================= */
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("هل تريد إعادة تعيين النقاط والبدء من جديد؟")) return;
+  state.score1 = 0; state.score2 = 0; state.turn = 1; state.history = [];
+  stopTimer();
+  updateScoresUI();
+  $("history").textContent = "";
+  cardBox.classList.add("locked");
+  cardBox.innerHTML = `<div class="placeholder">اضغط على النرد للبدء 👇</div>`;
+  $("startScreen").style.display = "flex";
+});
+
+/* ================= عجلة الحظ ================= */
+const wheelCanvas = $("wheelCanvas");
+const wCtx = wheelCanvas.getContext("2d");
+const wheelSegments = [
+  { label:"+1 نقطة", color:"#ec4899" },
+  { label:"مهمة رومانسية", color:"#8b5cf6" },
+  { label:"صراحة", color:"#f59e0b" },
+  { label:"+2 نقطة", color:"#10b981" },
+  { label:"تحدي", color:"#3b82f6" },
+  { label:"قبلة/حضن", color:"#ef4444" },
+  { label:"هدية", color:"#14b8a6" },
+  { label:"تبديل الدور", color:"#6366f1" }
+];
+let wheelAngle = 0;
+
+function drawWheel(angle = 0) {
+  const cx = 140, cy = 140, r = 130;
+  const step = (Math.PI * 2) / wheelSegments.length;
+  wCtx.clearRect(0,0,280,280);
+  wheelSegments.forEach((seg, i) => {
+    const start = angle + i * step;
+    const end = start + step;
+    wCtx.beginPath();
+    wCtx.moveTo(cx, cy);
+    wCtx.arc(cx, cy, r, start, end);
+    wCtx.closePath();
+    wCtx.fillStyle = seg.color;
+    wCtx.fill();
+    wCtx.strokeStyle = "#fff";
+    wCtx.lineWidth = 2;
+    wCtx.stroke();
+    // النص
+    wCtx.save();
+    wCtx.translate(cx, cy);
+    wCtx.rotate(start + step/2);
+    wCtx.textAlign = "right";
+    wCtx.fillStyle = "#fff";
+    wCtx.font = "bold 12px Tahoma";
+    wCtx.fillText(seg.label, r - 12, 4);
+    wCtx.restore();
+  });
+  // مركز العجلة
+  wCtx.beginPath();
+  wCtx.arc(cx, cy, 22, 0, Math.PI*2);
+  wCtx.fillStyle = "#1e1b4b";
+  wCtx.fill();
+  wCtx.strokeStyle = "#fbbf24";
+  wCtx.lineWidth = 3;
+  wCtx.stroke();
+}
+
+let spinning = false;
+$("spinWheelBtn").addEventListener("click", () => {
+  if (spinning) return;
+  spinning = true;
+  playDiceSound();
+  vibrate(60);
+  const totalRotation = Math.PI * 2 * (4 + Math.random() * 3);
+  const start = performance.now();
+  const duration = 2500;
+  const startAngle = wheelAngle;
+  function animate(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    wheelAngle = startAngle + totalRotation * ease;
+    drawWheel(wheelAngle);
+    if (t < 1) requestAnimationFrame(animate);
+    else {
+      spinning = false;
+      const step = (Math.PI * 2) / wheelSegments.length;
+      const norm = ((wheelAngle % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+      // العجلة تدور مع عقرب في أعلى/يمين: نحسب الجزء
+      const idx = Math.floor((Math.PI*2 - norm) / step) % wheelSegments.length;
+      const res = wheelSegments[idx];
+      showPrompt("🎡 عجلة الحظ", res.label, "نتيجة الدوران");
+      playSuccess();
+      launchConfetti();
+    }
+  }
+  requestAnimationFrame(animate);
+});
+
+/* ================= Confetti ================= */
+const confCanvas = $("confettiCanvas");
+const cCtx = confCanvas.getContext("2d");
+function resizeConf() {
+  confCanvas.width = window.innerWidth;
+  confCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeConf);
+resizeConf();
+
+let particles = [];
+function launchConfetti() {
+  const colors = ["#ec4899","#8b5cf6","#fbbf24","#10b981","#3b82f6","#ef4444"];
+  for (let i=0;i<70;i++) {
+    particles.push({
+      x: window.innerWidth/2,
+      y: window.innerHeight/2,
+      vx: (Math.random()-0.5)*14,
+      vy: (Math.random()-0.8)*14,
+      size: 6 + Math.random()*6,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      life: 70 + Math.random()*30
+    });
+  }
+  if (!confRunning) { confRunning = true; requestAnimationFrame(updateConf); }
+}
+let confRunning = false;
+function updateConf() {
+  cCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life--;
+    cCtx.fillStyle = p.color;
+    cCtx.beginPath();
+    cCtx.arc(p.x, p.y, p.size/2, 0, Math.PI*2);
+    cCtx.fill();
+  });
+  if (particles.length > 0) requestAnimationFrame(updateConf);
+  else { confRunning = false; cCtx.clearRect(0,0,confCanvas.width,confCanvas.height); }
+}
+
+/* ================= مشاركة النتيجة ================= */
+async function shareResult() {
+  const text = `🎲 لعبة الأزواج: ${state.p1} (${state.score1}) vs ${state.p2} (${state.score2}) 💖`;
+  if (navigator.share) {
+    try { await navigator.share({ title: "نتيجة لعبة الأزواج", text }); } catch(e){}
+  } else {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("📋 تم نسخ النتيجة");
+    } catch(e) { showToast(text); }
+  }
+}
+
+/* دعم الكيبورد */
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "Enter") {
+    if (state.mode === "wheel") { $("spinWheelBtn").click(); }
+    else { diceBtn.click(); }
+    e.preventDefault();
+  }
+});
+
+/* ================= PWA تلقائي (اختياري) ================= */
+try {
+  const manifest = {
+    name: "لعبة الأزواج الممتعة",
+    short_name: "لعبة الأزواج",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#1e1b4b",
+    theme_color: "#1e1b4b",
+    icons: [{
+      src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#831843"/><text x="50" y="65" font-size="55" text-anchor="middle">🎲</text></svg>`),
+      sizes: "192x192",
+      type: "image/svg+xml"
+    }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+  const link = document.createElement("link");
+  link.rel = "manifest";
+  link.href = URL.createObjectURL(blob);
+  document.head.appendChild(link);
+} catch(e){}
+</script>
 </body>
 </html>
