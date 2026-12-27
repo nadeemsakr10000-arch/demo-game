@@ -31,7 +31,6 @@
     padding:12px; overflow-x:hidden; transition:background 0.5s;
   }
 
-  /* شاشة البداية */
   #startScreen {
     position:fixed; inset:0; z-index:100;
     background: linear-gradient(135deg,#1e1b4b,#831843);
@@ -54,7 +53,6 @@
   }
   .btn-primary:active { transform:scale(0.95); }
 
-  /* الهيدر */
   header {
     width:100%; max-width:560px; display:flex; justify-content:space-between; align-items:center;
     background:var(--card-bg); backdrop-filter:blur(10px); padding:10px 14px;
@@ -71,7 +69,6 @@
   }
   .icon-btn:active { transform:scale(0.9); }
 
-  /* شريط الأوضاع والمستويات */
   .controls-bar { width:100%; max-width:560px; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
   .pill-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
   .pill-row::-webkit-scrollbar { display:none; }
@@ -82,10 +79,7 @@
   }
   .pill.active { background:linear-gradient(135deg,#ec4899,#8b5cf6); border-color:transparent; font-weight:bold; box-shadow:0 4px 15px rgba(236,72,153,0.35); }
 
-  /* صندوق العرض / البطاقة */
-  .stage {
-    width:100%; max-width:560px; position:relative; margin-bottom:14px;
-  }
+  .stage { width:100%; max-width:560px; position:relative; margin-bottom:14px; }
   .card-box {
     width:100%; height:310px; border-radius:24px; overflow:hidden; position:relative;
     background:var(--card-bg); border:2px solid rgba(255,255,255,0.2);
@@ -104,7 +98,7 @@
   .card-box img { width:100%; height:100%; object-fit:cover; animation:popIn 0.45s ease-out; }
   .card-content {
     padding:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
-    animation:popIn 0.45s ease-out; width:100%; height:100%;
+    animation:popIn 0.45s ease-out; width:100%;
   }
   .badge {
     padding:4px 12px; border-radius:20px; font-size:0.78rem; font-weight:bold;
@@ -118,14 +112,12 @@
     100% { transform:scale(1) rotate(0); opacity:1; }
   }
 
-  /* المؤقت */
   .timer-wrap { width:100%; max-width:560px; margin-bottom:10px; display:none; }
   .timer-wrap.show { display:block; }
   .timer-info { display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px; opacity:0.9; }
   .timer-track { width:100%; height:8px; background:rgba(255,255,255,0.15); border-radius:10px; overflow:hidden; }
   .timer-fill { height:100%; width:100%; background:linear-gradient(90deg,#22c55e,#facc15,#ef4444); border-radius:10px; transition:width 1s linear; }
 
-  /* أزرار الإجراءات */
   .action-row {
     width:100%; max-width:560px; display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;
   }
@@ -139,7 +131,6 @@
   .action-btn.skip { background:rgba(239,68,68,0.3); border-color:#ef4444; }
   .action-btn.surprise { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#1e1b4b; border:none; }
 
-  /* زر النرد الرئيسي */
   .dice-area { display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:10px; }
   .dice-btn {
     width:115px; height:115px; border-radius:26px; border:none; cursor:pointer;
@@ -159,13 +150,11 @@
     100% { transform:rotate(360deg) scale(1); }
   }
 
-  /* سجل النتائج */
   .history {
     width:100%; max-width:560px; font-size:0.78rem; opacity:0.8; text-align:center;
     margin-bottom:14px; min-height:20px;
   }
 
-  /* عجلة الحظ المطورة */
   #wheelSection {
     width:100%; max-width:560px; display:none; flex-direction:column; align-items:center; gap:14px;
     padding:20px 16px; background:var(--card-bg); border-radius:24px; margin-bottom:12px;
@@ -195,10 +184,8 @@
     background:#ef4444; border:2px solid #fff;
   }
 
-  /* Confetti */
   #confettiCanvas { position:fixed; inset:0; pointer-events:none; z-index:90; }
 
-  /* Toast */
   #toast {
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px);
     background:rgba(0,0,0,0.88); color:#fff; padding:10px 20px; border-radius:30px;
@@ -206,7 +193,6 @@
   }
   #toast.show { transform:translateX(-50%) translateY(0); }
 
-  /* نافذة الفوز (10 نقاط) */
   #winnerOverlay {
     position:fixed; inset:0; z-index:150;
     background:rgba(0,0,0,0.82); backdrop-filter:blur(6px);
@@ -273,7 +259,7 @@
   </div>
 </div>
 
-<!-- عجلة الحظ المطورة -->
+<!-- عجلة الحظ -->
 <div id="wheelSection">
   <div class="wheel-container">
     <div class="wheel-pointer"></div>
@@ -328,85 +314,128 @@
   </div>
 </div>
 
-<!-- Canvas للقصاصات -->
 <canvas id="confettiCanvas"></canvas>
 <div id="toast"></div>
 
 <script>
 /* ================================================================
-   📌 إعدادات جلب الصور تلقائياً من مستودع GitHub
-   أي صورة ترفعها في مستودع dice-game ستظهر تلقائياً هنا!
+   📌 1. جلب الصور تلقائياً من GitHub + نظام الكيس العشوائي
    ================================================================ */
 const GITHUB_USER = "nadeemsakr10000-arch";
 const GITHUB_REPO = "dice-game";
 
-let IMAGES = []; // سيتم ملؤها بالصور من GitHub تلقائياً
+const IMAGES = [];          // تُملأ تلقائياً بصور المستودع
+let imageBag = [];          // كيس الجولة الحالية
+let lastShownImage = "";    // آخر صورة ظهرت
+let bagPoolKey = "";        // لمعرفة تغيّر قائمة الصور
+let lastBagOrderKey = "";   // ترتيب الجولة السابقة (لتنويع كل جولة)
 
-const FALLBACK_IMAGES = [
-  "1.jpeg",
-  "2.jpeg",
-  "22-reversed-amazone-purple.gif",
-  "images (1).png",
-  "images.png",
-  "photo-4.jpg"
-].map(f => `https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/main/${encodeURIComponent(f)}`);
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function pickNextImage(pool) {
+  if (!pool || pool.length === 0) return "";
+  if (pool.length === 1) return pool[0];
+
+  const poolKey = pool.join("|");
+  if (poolKey !== bagPoolKey) {
+    bagPoolKey = poolKey;
+    imageBag = [];
+    lastShownImage = "";
+    lastBagOrderKey = "";
+  }
+
+  // لو الكيس فضي: اخلط كل الصور بترتيب جديد مختلف عن الجولة السابقة
+  if (imageBag.length === 0) {
+    let attempts = 0;
+    do {
+      imageBag = shuffleArray(pool);
+      attempts++;
+    } while (
+      attempts < 8 &&
+      pool.length > 2 &&
+      imageBag.join("|") === lastBagOrderKey
+    );
+    lastBagOrderKey = imageBag.join("|");
+
+    // منع أن تكون أول صورة في الجولة الجديدة هي نفسها آخر صورة في السابقة
+    if (imageBag.length > 1 && imageBag[imageBag.length - 1] === lastShownImage) {
+      const idx = imageBag.findIndex(x => x !== lastShownImage);
+      if (idx !== -1) {
+        const tmp = imageBag[imageBag.length - 1];
+        imageBag[imageBag.length - 1] = imageBag[idx];
+        imageBag[idx] = tmp;
+      }
+    }
+  }
+
+  // نسحب من آخر الكيس (اللي هو أول عنصر في ترتيب الخلط الفعلي)
+  const next = imageBag.pop();
+  lastShownImage = next;
+  return next;
+}
+
+function resetImageBag() {
+  imageBag = [];
+  lastShownImage = "";
+  bagPoolKey = "";
+  lastBagOrderKey = "";
+}
+
+function preloadImages() {
+  IMAGES.forEach(src => {
+    const img = new Image();
+    img.src = src;
+  });
+}
 
 async function loadImagesFromGitHub() {
   const cacheKey = "dice_images_cache_v2";
+  const validExt = /\.(jpe?g|png|gif|webp|avif)$/i;
+
   try {
     const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
-    if (cached && Date.now() - cached.time < 5 * 60 * 1000 && cached.urls.length) {
-      IMAGES = cached.urls.slice();
+    if (cached && Date.now() - cached.time < 10 * 60 * 1000 && cached.urls && cached.urls.length) {
+      IMAGES.length = 0;
+      IMAGES.push(...cached.urls);
       preloadImages();
       return;
     }
 
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/`);
-    if (!res.ok) throw new Error("GitHub API error " + res.status);
-    const files = await res.json();
+    const res = await fetch(
+      `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/`
+    );
+    if (!res.ok) throw new Error("GitHub API error: " + res.status);
 
-    const validExt = /\.(jpe?g|png|gif|webp|avif)$/i;
+    const files = await res.json();
     const urls = files
       .filter(f => f.type === "file" && validExt.test(f.name))
       .map(f => f.download_url);
 
     if (urls.length > 0) {
-      IMAGES = urls;
+      IMAGES.length = 0;
+      IMAGES.push(...urls);
       localStorage.setItem(cacheKey, JSON.stringify({ time: Date.now(), urls }));
-    } else {
-      IMAGES = FALLBACK_IMAGES.slice();
+      preloadImages();
     }
   } catch (e) {
-    console.warn("تعذر جلب الصور من GitHub، استخدام القائمة الاحتياطية:", e);
-    IMAGES = FALLBACK_IMAGES.slice();
+    console.warn("تعذر جلب الصور تلقائياً:", e);
+    if (IMAGES.length === 0) {
+      IMAGES.push("1.jpeg", "2.jpeg", "photo-4.jpg");
+    }
   }
-  preloadImages();
 }
 
-/* التحميل المسبق واستبعاد الصور التالفة تلقائياً */
-function preloadImages() {
-  if (!IMAGES.length) return;
-  const valid = [];
-  let checked = 0;
-  IMAGES.forEach(src => {
-    const img = new Image();
-    img.onload = () => {
-      valid.push(src);
-      checked++;
-      if (checked === IMAGES.length && valid.length) {
-        IMAGES = valid;
-      }
-    };
-    img.onerror = () => {
-      checked++;
-      console.warn("صورة غير متاحة وتم استبعادها:", src);
-    };
-    img.src = src;
-  });
-}
+loadImagesFromGitHub();
 
 /* ================================================================
-   📌 بنك الأسئلة (صراحة) والتحديات لكل مستوى
+   📌 2. بنوك المحتوى (صراحة / تحديات / مفاجآت / عجلة)
    ================================================================ */
 const TRUTHS = {
   light: [
@@ -417,7 +446,7 @@ const TRUTHS = {
     "ما هو الشيء الصغير الذي يفعله شريكك ويسعدك دائماً؟",
     "ما هي هوايتك المفضلة التي تحب مشاركتها مع شريكك؟",
     "ما هو أفضل هدية قدمها لك شريكك؟",
-    "ما هو طبقك المفضل الذي تحب أن يتشاركاه معاً؟",
+    "ما هو طبقك المفضل الذي تحب أن تتشاركاه معاً؟",
     "لو سافرتم معاً لأي مكان في العالم، أين ستختاران؟",
     "ما هي الصفة التي تتمنى أن يتعلمها شريكك منك؟",
     "كيف تصف يومك بدون وجود شريكك؟",
@@ -489,9 +518,6 @@ const SURPRISES = [
   "🏆 فوز مفاجئ: +1 نقطة إضافية!"
 ];
 
-/* ================================================================
-   📌 قطاعات عجلة الحظ
-   ================================================================ */
 const WHEEL_SEGMENTS = [
   { label: "اخلع قطعة من ملابسك", color: "#ec4899", triggerDice: false },
   { label: "ارقص لشريكك", color: "#8b5cf6", triggerDice: false },
@@ -525,8 +551,8 @@ const state = {
   audioCtx: null,
   musicNodes: [],
   musicInterval: null,
-  lastImage: "",
-  lastPrompt: ""
+  lastPrompt: "",
+  started: false
 };
 
 /* ================= العناصر ================= */
@@ -541,13 +567,16 @@ const timerFill = $("timerFill");
 /* ================= الصوت ================= */
 function initAudio() {
   if (!state.audioCtx) {
-    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    try {
+      state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch(e){}
   }
 }
 function playTone(freq, dur, type="sine", vol=0.15, delay=0) {
   try {
     initAudio();
     const ctx = state.audioCtx;
+    if (!ctx) return;
     if (ctx.state === "suspended") ctx.resume();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -577,15 +606,19 @@ function playTimerEnd() {
 function toggleMusic() {
   initAudio();
   if (state.musicOn) {
+    state.musicOn = false;
+    if (state.musicInterval) {
+      clearInterval(state.musicInterval);
+      state.musicInterval = null;
+    }
     state.musicNodes.forEach(n => { try { n.stop(); } catch(e){} });
     state.musicNodes = [];
-    if (state.musicInterval) { clearInterval(state.musicInterval); state.musicInterval = null; }
-    state.musicOn = false;
     $("musicBtn").textContent = "🔇";
   } else {
     state.musicOn = true;
     $("musicBtn").textContent = "🎵";
     const ctx = state.audioCtx;
+    if (!ctx) return;
     if (ctx.state === "suspended") ctx.resume();
     const notes = [261.63, 329.63, 392.00, 523.25];
     const loop = () => {
@@ -615,14 +648,15 @@ $("startBtn").addEventListener("click", () => {
   const n1 = $("p1Name").value.trim() || "الزوج";
   const n2 = $("p2Name").value.trim() || "الزوجة";
   state.p1 = n1; state.p2 = n2;
+  state.started = true;
   updateScoresUI();
   $("startScreen").style.display = "none";
   playSuccess();
   vibrate(40);
-  loadImagesFromGitHub();
+  preloadImages();
 });
 
-/* ================= تحديث النقاط والفوز ================= */
+/* ================= النقاط والدور ================= */
 function updateScoresUI() {
   const s1 = $("scoreP1"), s2 = $("scoreP2");
   s1.textContent = `${state.p1}: ${state.score1}`;
@@ -630,21 +664,6 @@ function updateScoresUI() {
   s1.classList.toggle("active-turn", state.turn === 1);
   s2.classList.toggle("active-turn", state.turn === 2);
 }
-
-function checkWinner() {
-  if (state.score1 >= WIN_SCORE || state.score2 >= WIN_SCORE) {
-    const winner = state.score1 >= WIN_SCORE ? state.p1 : state.p2;
-    $("winnerName").textContent = `🏆 الفائز: ${winner}`;
-    $("winnerOverlay").classList.add("show");
-    launchConfetti();
-    playSuccess();
-    vibrate([100, 60, 100]);
-  }
-}
-
-$("closeWinnerBtn").addEventListener("click", () => {
-  $("winnerOverlay").classList.remove("show");
-});
 
 /* ================= المؤقت ================= */
 function startTimer(sec = 45) {
@@ -672,48 +691,37 @@ function stopTimer() {
   timerWrap.classList.remove("show");
 }
 
-/* ================= اختيار عشوائي بدون تكرار ================= */
-function pickRandom(arr, lastKey = null) {
+/* ================= اختيار عشوائي للنصوص ================= */
+function pickRandom(arr) {
   if (!arr || arr.length === 0) return "";
   if (arr.length === 1) return arr[0];
   let item, tries = 0;
   do {
     item = arr[Math.floor(Math.random() * arr.length)];
     tries++;
-  } while (lastKey && item === state[lastKey] && tries < 15);
-  if (lastKey) state[lastKey] = item;
+  } while (item === state.lastPrompt && tries < 10);
+  state.lastPrompt = item;
   return item;
 }
 
-/* ================= عرض الصورة مع محاولة تلقائية عند الخطأ ================= */
-let imageRetry = 0;
-
-function showImage(src, retryCount = 0) {
+/* ================= عرض صورة / نص ================= */
+function showImage(src) {
   cardBox.classList.remove("locked");
   cardBox.innerHTML = "";
   const img = document.createElement("img");
   img.src = src;
   img.alt = "صورة اللعبة";
-
   img.onerror = () => {
-    // استبعاد الصورة التالفة واختيار أخرى تلقائياً
-    IMAGES = IMAGES.filter(u => u !== src);
-    if (retryCount < 5 && IMAGES.length > 0) {
-      const nextSrc = pickRandom(IMAGES, "lastImage");
-      showImage(nextSrc, retryCount + 1);
-    } else {
-      cardBox.innerHTML = `<div class="card-content"><div class="badge">⚠️ تنبيه</div><div class="prompt-text">لا توجد صور متاحة حالياً.<br>تأكد من رفع الصور للمستودع.</div></div>`;
-    }
+    let fname = src;
+    try { fname = decodeURIComponent(src.split("/").pop()); } catch(e){}
+    cardBox.innerHTML = `<div class="card-content"><div class="badge">⚠️ تنبيه</div><div class="prompt-text">الصورة غير موجودة:<br>${fname}</div></div>`;
   };
-
-  img.onload = () => {
-    addHistory("🖼️ صورة: " + decodeURIComponent(src.split("/").pop()));
-  };
-
   cardBox.appendChild(img);
+  let fname = src;
+  try { fname = decodeURIComponent(src.split("/").pop()); } catch(e){}
+  addHistory("🖼️ " + fname);
 }
 
-/* ================= عرض نص (صراحة/تحدي/عجلة) ================= */
 function showPrompt(badge, text, sub="") {
   cardBox.classList.remove("locked");
   cardBox.innerHTML = `
@@ -722,7 +730,7 @@ function showPrompt(badge, text, sub="") {
       <div class="prompt-text">${text}</div>
       ${sub ? `<div class="prompt-sub">${sub}</div>` : ""}
     </div>`;
-  addHistory(`${badge}: ${text.slice(0, 28)}...`);
+  addHistory(`${badge}: ${text.slice(0, 30)}`);
 }
 
 /* ================= تنفيذ الرمية ================= */
@@ -733,17 +741,18 @@ function triggerAction() {
   const playerName = state.turn === 1 ? state.p1 : state.p2;
 
   if (state.mode === "dice") {
-    if (!IMAGES.length) {
-      showPrompt("⚠️ تنبيه", "جاري تحميل الصور من المستودع... انتظر لحظة ثم أعد المحاولة.");
+    if (IMAGES.length === 0) {
+      showPrompt("⏳ انتظر لحظة", "جاري تحميل الصور من المستودع...", "اضغط على النرد مرة أخرى بعد ثانية");
+      loadImagesFromGitHub();
       return;
     }
-    const src = pickRandom(IMAGES, "lastImage");
+    const src = pickNextImage(IMAGES);
     showImage(src);
     startTimer(30);
   } else if (state.mode === "truthdare") {
     const isTruth = Math.random() < 0.5;
     const bank = isTruth ? TRUTHS[lvl] : DARES[lvl];
-    const prompt = pickRandom(bank, "lastPrompt");
+    const prompt = pickRandom(bank);
     showPrompt(isTruth ? "🗣️ صراحة" : "🔥 تحدي", prompt, `الدور على: ${playerName}`);
     startTimer(45);
   }
@@ -753,6 +762,7 @@ function triggerAction() {
 /* ================= زر النرد ================= */
 diceBtn.addEventListener("click", () => {
   if (diceBtn.disabled) return;
+  if (state.mode === "wheel") return;
   diceBtn.disabled = true;
   diceBtn.classList.add("rolling");
   cardBox.classList.add("locked");
@@ -768,6 +778,32 @@ diceBtn.addEventListener("click", () => {
   }, 550);
 });
 
+/* ================= الفوز ================= */
+function showWinner() {
+  const winnerName = state.score1 >= WIN_SCORE ? state.p1 : state.p2;
+  $("winnerName").textContent = "🏆 " + winnerName;
+  $("winnerOverlay").classList.add("show");
+  playSuccess();
+  launchConfetti();
+  setTimeout(launchConfetti, 300);
+  vibrate([100, 60, 100, 60, 200]);
+  stopTimer();
+}
+
+$("closeWinnerBtn").addEventListener("click", () => {
+  $("winnerOverlay").classList.remove("show");
+  state.score1 = 0;
+  state.score2 = 0;
+  state.turn = 1;
+  state.history = [];
+  $("history").textContent = "";
+  resetImageBag();
+  updateScoresUI();
+  cardBox.classList.add("locked");
+  cardBox.innerHTML = `<div class="placeholder">اضغط على النرد للبدء 👇</div>`;
+  showToast("🎮 جولة جديدة!");
+});
+
 /* ================= الأزرار ================= */
 $("doneBtn").addEventListener("click", () => {
   if (cardBox.classList.contains("locked")) return;
@@ -778,7 +814,12 @@ $("doneBtn").addEventListener("click", () => {
   vibrate([40, 30, 40]);
   launchConfetti();
   showToast("✅ أحسنت! +1 نقطة");
-  checkWinner();
+
+  if (state.score1 >= WIN_SCORE || state.score2 >= WIN_SCORE) {
+    showWinner();
+    return;
+  }
+
   state.turn = state.turn === 1 ? 2 : 1;
   updateScoresUI();
 });
@@ -794,12 +835,16 @@ $("skipBtn").addEventListener("click", () => {
 
 $("switchBtn").addEventListener("click", () => {
   if (state.mode === "dice") {
-    if (!IMAGES.length) { showToast("الصور لسه بتتحمل..."); return; }
-    showImage(pickRandom(IMAGES, "lastImage"));
+    if (IMAGES.length === 0) {
+      showToast("الصور لسه بتتحمل...");
+      loadImagesFromGitHub();
+      return;
+    }
+    showImage(pickNextImage(IMAGES));
   } else if (state.mode === "truthdare") {
     triggerAction();
   } else {
-    showToast("استخدم زر إدارة العجلة 🎡");
+    $("spinWheelBtn").click();
   }
   playTone(600, 0.08, "triangle", 0.1);
 });
@@ -837,9 +882,13 @@ $("modeRow").addEventListener("click", e => {
   btn.classList.add("active");
   state.mode = btn.dataset.mode;
   stopTimer();
-  $("wheelSection").classList.toggle("show", state.mode === "wheel");
-  diceBtn.style.display = state.mode === "wheel" ? "none" : "flex";
-  if (state.mode === "wheel") drawWheel();
+  const isWheel = state.mode === "wheel";
+  $("wheelSection").classList.toggle("show", isWheel);
+  diceBtn.style.display = isWheel ? "none" : "flex";
+  if (isWheel) drawWheel(wheelAngle);
+  cardBox.classList.add("locked");
+  cardBox.innerHTML = `<div class="placeholder">${isWheel ? "أدر العجلة 🎡" : "اضغط على النرد للبدء 👇"}</div>`;
+  showToast("تم تغيير الوضع: " + btn.textContent.trim());
 });
 
 $("levelRow").addEventListener("click", e => {
@@ -848,7 +897,7 @@ $("levelRow").addEventListener("click", e => {
   document.querySelectorAll("#levelRow .pill").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   state.level = btn.dataset.level;
-  showToast("تم تغيير المستوى: " + btn.textContent);
+  showToast("تم تغيير المستوى: " + btn.textContent.trim());
 });
 
 /* ================= الوضع الليلي ================= */
@@ -865,11 +914,12 @@ $("resetBtn").addEventListener("click", () => {
   if (!confirm("هل تريد إعادة تعيين النقاط والبدء من جديد؟")) return;
   state.score1 = 0; state.score2 = 0; state.turn = 1; state.history = [];
   stopTimer();
+  resetImageBag();
   updateScoresUI();
   $("history").textContent = "";
   cardBox.classList.add("locked");
   cardBox.innerHTML = `<div class="placeholder">اضغط على النرد للبدء 👇</div>`;
-  $("startScreen").style.display = "flex";
+  showToast("🔄 تمت إعادة التعيين");
 });
 
 /* ================= عجلة الحظ ================= */
@@ -879,8 +929,9 @@ let wheelAngle = 0;
 
 function drawWheel(angle = 0) {
   const cx = 140, cy = 140, r = 130;
-  const step = (Math.PI * 2) / WHEEL_SEGMENTS.length;
-  wCtx.clearRect(0,0,280,280);
+  const N = WHEEL_SEGMENTS.length;
+  const step = (Math.PI * 2) / N;
+  wCtx.clearRect(0, 0, 280, 280);
   WHEEL_SEGMENTS.forEach((seg, i) => {
     const start = angle + i * step;
     const end = start + step;
@@ -896,16 +947,17 @@ function drawWheel(angle = 0) {
 
     wCtx.save();
     wCtx.translate(cx, cy);
-    wCtx.rotate(start + step/2);
+    wCtx.rotate(start + step / 2);
     wCtx.textAlign = "right";
+    wCtx.textBaseline = "middle";
     wCtx.fillStyle = "#fff";
     wCtx.font = "bold 11px Tahoma";
-    wCtx.fillText(seg.label, r - 12, 4);
+    wCtx.fillText(seg.label, r - 14, 0);
     wCtx.restore();
   });
 
   wCtx.beginPath();
-  wCtx.arc(cx, cy, 22, 0, Math.PI*2);
+  wCtx.arc(cx, cy, 22, 0, Math.PI * 2);
   wCtx.fillStyle = "#1e1b4b";
   wCtx.fill();
   wCtx.strokeStyle = "#fbbf24";
@@ -919,9 +971,10 @@ $("spinWheelBtn").addEventListener("click", () => {
   spinning = true;
   playDiceSound();
   vibrate(60);
+
   const totalRotation = Math.PI * 2 * (4 + Math.random() * 3);
   const start = performance.now();
-  const duration = 2800;
+  const duration = 2600;
   const startAngle = wheelAngle;
 
   function animate(now) {
@@ -929,29 +982,26 @@ $("spinWheelBtn").addEventListener("click", () => {
     const ease = 1 - Math.pow(1 - t, 3);
     wheelAngle = startAngle + totalRotation * ease;
     drawWheel(wheelAngle);
-    if (t < 1) requestAnimationFrame(animate);
-    else {
+
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
       spinning = false;
-      const step = (Math.PI * 2) / WHEEL_SEGMENTS.length;
-      const norm = ((wheelAngle % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
-      // العجلة تدور باتجاه عقارب الساعة والعقرب في أعلى الدائرة (-PI/2)
-      const pointerAngle = (Math.PI * 1.5 - norm + Math.PI * 2) % (Math.PI * 2);
-      const idx = Math.floor(pointerAngle / step) % WHEEL_SEGMENTS.length;
+      const N = WHEEL_SEGMENTS.length;
+      const step = (Math.PI * 2) / N;
+      const twoPi = Math.PI * 2;
+      const pointerAngle = 1.5 * Math.PI; // أعلى العجلة
+      let diff = (pointerAngle - wheelAngle) % twoPi;
+      if (diff < 0) diff += twoPi;
+      const idx = Math.floor(diff / step) % N;
       const res = WHEEL_SEGMENTS[idx];
 
+      showPrompt("🎡 عجلة الحظ", res.label, "نتيجة الدوران");
+
       if (res.triggerDice && IMAGES.length > 0) {
-        const src = pickRandom(IMAGES, "lastImage");
-        cardBox.classList.remove("locked");
-        cardBox.innerHTML = `
-          <div class="card-content" style="padding:10px; gap:8px;">
-            <div class="badge">🎡 عجلة الحظ</div>
-            <div class="prompt-text" style="font-size:1.05rem;">${res.label}</div>
-            <img src="${src}" alt="صورة" style="width:75%; height:140px; object-fit:cover; border-radius:14px; border:2px solid #fbbf24;" onerror="this.style.display='none'">
-          </div>`;
-        addHistory("🎡 عجلة: " + res.label);
-      } else {
-        showPrompt("🎡 عجلة الحظ", res.label, "نتيجة الدوران");
+        setTimeout(() => showImage(pickNextImage(IMAGES)), 1800);
       }
+
       playSuccess();
       launchConfetti();
     }
@@ -971,49 +1021,56 @@ resizeConf();
 
 let particles = [];
 let confRunning = false;
+
 function launchConfetti() {
   const colors = ["#ec4899","#8b5cf6","#fbbf24","#10b981","#3b82f6","#ef4444"];
-  for (let i=0;i<70;i++) {
+  for (let i = 0; i < 70; i++) {
     particles.push({
-      x: window.innerWidth/2,
-      y: window.innerHeight/2,
-      vx: (Math.random()-0.5)*14,
-      vy: (Math.random()-0.8)*14,
-      size: 6 + Math.random()*6,
-      color: colors[Math.floor(Math.random()*colors.length)],
-      life: 70 + Math.random()*30
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+      vx: (Math.random() - 0.5) * 14,
+      vy: (Math.random() - 0.8) * 14,
+      size: 6 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 70 + Math.random() * 30
     });
   }
   if (!confRunning) { confRunning = true; requestAnimationFrame(updateConf); }
 }
+
 function updateConf() {
-  cCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
+  cCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
   particles = particles.filter(p => p.life > 0);
   particles.forEach(p => {
     p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life--;
     cCtx.fillStyle = p.color;
     cCtx.beginPath();
-    cCtx.arc(p.x, p.y, p.size/2, 0, Math.PI*2);
+    cCtx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
     cCtx.fill();
   });
-  if (particles.length > 0) requestAnimationFrame(updateConf);
-  else { confRunning = false; cCtx.clearRect(0,0,confCanvas.width,confCanvas.height); }
+  if (particles.length > 0) {
+    requestAnimationFrame(updateConf);
+  } else {
+    confRunning = false;
+    cCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+  }
 }
 
-/* دعم الكيبورد */
+/* ================= دعم الكيبورد ================= */
 document.addEventListener("keydown", e => {
   if (e.code === "Space" || e.code === "Enter") {
-    if (state.mode === "wheel") { $("spinWheelBtn").click(); }
-    else { diceBtn.click(); }
+    if (!state.started) return;
+    if ($("winnerOverlay").classList.contains("show")) return;
+    if (state.mode === "wheel") {
+      $("spinWheelBtn").click();
+    } else {
+      diceBtn.click();
+    }
     e.preventDefault();
   }
 });
 
-/* تشغيل جلب الصور فور فتح الصفحة */
-loadImagesFromGitHub();
-drawWheel();
-
-/* ================= PWA تلقائي ================= */
+/* ================= PWA manifest ================= */
 try {
   const manifest = {
     name: "لعبة الأزواج الممتعة",
